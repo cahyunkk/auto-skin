@@ -191,11 +191,10 @@ pub fn warnings(recipe: &Recipe) -> Vec<String> {
     let r = recipe;
 
     // Layer luar yang menutupi area wajah (mata/mulut) di depan kepala.
-    let face_covered = match r.accessory {
-        crate::recipe::Accessory::Mask => true,
-        crate::recipe::Accessory::Sunglasses => true,
-        _ => false,
-    };
+    let face_covered = matches!(
+        r.accessory,
+        crate::recipe::Accessory::Mask | crate::recipe::Accessory::Sunglasses
+    );
     if face_covered && r.overlay.enabled && r.overlay.parts.head {
         out.push(
             "Aksesori menutupi area wajah (mata/mulut) pada layer luar — \
@@ -210,7 +209,9 @@ pub fn warnings(recipe: &Recipe) -> Vec<String> {
         out.push("Glitch split sangat tinggi (>=80): warna sisi polos bisa tertutup noise."
             .to_string());
     }
-    if r.pixels.base.is_empty() && r.pixels.overlay.is_empty() && r.mode == crate::recipe::Mode::PixelArt
+    if r.pixels.base.is_empty()
+        && r.pixels.overlay.is_empty()
+        && r.mode == crate::recipe::Mode::PixelArt
     {
         out.push(
             "Mode pixel_art tanpa grid pixels: hasil akan berupa kulit polos + wajah."

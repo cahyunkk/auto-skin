@@ -279,6 +279,9 @@ impl OpenAiClient {
     /// Susun resep dari deskripsi/gambar. Retry1x pada jaringan/5xx,
     /// ulangi sekali bila JSON tidak valid.
     pub async fn generate(&self, p: &GenParams<'_>) -> Result<Recipe, OpenAiError> {
+        if self.api_key.is_empty() {
+            return Err(OpenAiError::NoKey);
+        }
         let temperature = if p.previous.is_some() { 0.3 } else { 0.8 };
         let user_text = build_user_text(p);
 

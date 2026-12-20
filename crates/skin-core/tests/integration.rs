@@ -116,13 +116,13 @@ fn box_uv_lengan_slim_lebar_3() {
     assert_eq!(p.dims[0], 3);
     assert_eq!(rect(p.uv.front), (44, 20, 3, 12));
     assert_eq!(rect(p.uv.right), (40, 20, 4, 12)); // kedalaman tetap 4
-    assert_eq!(rect(p.uv.left), (48, 20, 4, 12));
-    assert_eq!(rect(p.uv.back), (52, 20, 3, 12));
+    assert_eq!(rect(p.uv.left), (47, 20, 4, 12));
+    assert_eq!(rect(p.uv.back), (51, 20, 3, 12));
     assert_eq!(rect(p.uv.top), (44, 16, 3, 4));
 
     let p = part(&parts, PartLayer::Base, "left_arm");
     assert_eq!(rect(p.uv.front), (36, 52, 3, 12));
-    assert_eq!(rect(p.uv.back), (44, 52, 3, 12));
+    assert_eq!(rect(p.uv.back), (43, 52, 3, 12));
 
     let p = part(&parts, PartLayer::Overlay, "right_arm");
     assert_eq!(rect(p.uv.front), (44, 36, 3, 12));

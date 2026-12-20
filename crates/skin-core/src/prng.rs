@@ -27,7 +27,7 @@ impl Mulberry32 {
     /// Bilangan acak dalam [0, 1).
     pub fn next_f32(&mut self) -> f32 {
         // Ambil 24 bit atas agar hasilnya eksak sebagai f32.
-        f32::from(self.next_u32() >> 8) / f32::from(1u32 << 24)
+        ((self.next_u32() >> 8) as f32) / ((1u32 << 24) as f32)
     }
 
     /// Bilangan acak bulat dalam [0, n). n == 0 menghasilkan 0.
@@ -76,7 +76,7 @@ pub fn hash1(seed: u32, y: i32) -> u32 {
 
 /// Hash ke [0, 1).
 pub fn hash01(seed: u32, x: i32, y: i32, z: i32) -> f32 {
-    f32::from(hash3(seed, x, y, z) >> 8) / f32::from(1u32 << 24)
+    ((hash3(seed, x, y, z) >> 8) as f32) / ((1u32 << 24) as f32)
 }
 
 #[cfg(test)]

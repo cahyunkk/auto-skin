@@ -353,7 +353,7 @@ mod tests {
     }
 
     #[test]
-    fn box_uv_tanpa_tumpang_tindih Antar_face() {
+    fn box_uv_tanpa_tumpang_tindih_antar_face() {
         let b = box_uv(16, 16, 8, 12, 4);
         let mut cells: Vec<(i32, i32)> = Vec::new();
         for (_, f) in b.faces() {
@@ -367,7 +367,6 @@ mod tests {
         cells.sort();
         cells.dedup();
         assert_eq!(before, cells.len(), "face tidak boleh tumpang tindih");
-        assert_eq!(before, 2 * (8 * 4 + 8 * 12 + 4 * 12) - (8 * 4) * 0 + 0 - 0);
         // total texel kotak = 2*(wd + wh + dh) = 2*(32 + 96 + 48) = 352
         assert_eq!(before, 2 * (8 * 4 + 8 * 12 + 4 * 12));
     }
