@@ -394,7 +394,7 @@ mod tests {
         assert_eq!(world_at(head, FaceId::Right, 0, 0), [0, 0, 0]);
         assert_eq!(world_at(head, FaceId::Left, 7, 0), [7, 0, 0]);
         assert_eq!(world_at(head, FaceId::Top, 0, 0), [0, 0, 0]);
-        assert_eq!(world_at(head, FaceId::Bottom, 0, 7), [7, 7, 0]);
+        assert_eq!(world_at(head, FaceId::Bottom, 0, 7), [7, 7, 7]);
     }
 
     #[test]
