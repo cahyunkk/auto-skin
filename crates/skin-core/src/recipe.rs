@@ -270,7 +270,10 @@ fn de_seed<'de, D: Deserializer<'de>>(d: D) -> Result<u64, D::Error> {
             Ok(v.abs() as u64)
         }
         fn visit_str<E: de::Error>(self, v: &str) -> Result<u64, E> {
-            Ok(v.trim().parse::<i64>().map(|n| n.unsigned_abs()).unwrap_or(0))
+            Ok(v.trim()
+                .parse::<i64>()
+                .map(|n| n.unsigned_abs())
+                .unwrap_or(0))
         }
         fn visit_bool<E: de::Error>(self, v: bool) -> Result<u64, E> {
             Ok(u64::from(v))

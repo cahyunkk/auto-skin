@@ -1,8 +1,6 @@
 //! Validasi & sanitasi resep. Tidak pernah panic: semua perbaikan di tempat.
 
-use crate::recipe::{
-    Recipe, DEFAULT_GRADIENT, DEFAULT_PALETTE, DEFAULT_SKIN_TONE, PixelGrids,
-};
+use crate::recipe::{PixelGrids, Recipe, DEFAULT_GRADIENT, DEFAULT_PALETTE, DEFAULT_SKIN_TONE};
 use std::collections::HashMap;
 
 /// Normalisasi string warna: "#RRGGBB" valid -> uppercase, selain itu -> default.
@@ -17,9 +15,7 @@ pub fn fix_hex(value: &mut String, fallback: &str) {
 /// Apakah string berupa warna heksadesimal 6 digit dengan prefix '#'.
 pub fn is_valid_hex(s: &str) -> bool {
     let b = s.as_bytes();
-    b.len() == 7
-        && b[0] == b'#'
-        && b[1..].iter().all(|c| c.is_ascii_hexdigit())
+    b.len() == 7 && b[0] == b'#' && b[1..].iter().all(|c| c.is_ascii_hexdigit())
 }
 
 fn clamp(v: u32, lo: u32, hi: u32) -> u32 {
@@ -141,7 +137,8 @@ pub fn sanitize(recipe: &mut Recipe) {
         fix_hex(c, DEFAULT_GRADIENT[0]);
     }
     if recipe.gradient.stops.is_empty() {
-        recipe.gradient
+        recipe
+            .gradient
             .stops
             .extend(DEFAULT_GRADIENT.iter().map(|s| (*s).to_string()));
     }
@@ -206,16 +203,16 @@ pub fn warnings(recipe: &Recipe) -> Vec<String> {
         out.push("Alpha layer luar = 0: seluruh layer luar tidak akan terlihat.".to_string());
     }
     if r.mode == crate::recipe::Mode::Split && r.split.glitch >= 80 {
-        out.push("Glitch split sangat tinggi (>=80): warna sisi polos bisa tertutup noise."
-            .to_string());
+        out.push(
+            "Glitch split sangat tinggi (>=80): warna sisi polos bisa tertutup noise.".to_string(),
+        );
     }
     if r.pixels.base.is_empty()
         && r.pixels.overlay.is_empty()
         && r.mode == crate::recipe::Mode::PixelArt
     {
         out.push(
-            "Mode pixel_art tanpa grid pixels: hasil akan berupa kulit polos + wajah."
-                .to_string(),
+            "Mode pixel_art tanpa grid pixels: hasil akan berupa kulit polos + wajah.".to_string(),
         );
     }
     out
@@ -274,9 +271,7 @@ mod tests {
         // baris cuma 1 (harus 12) -> dihapus juga
         assert!(r2.pixels.base.is_empty());
 
-        let rows: Vec<Vec<i64>> = (0..12)
-            .map(|_| vec![0i64, 1, 999, 0, 1, 0, 1, 0])
-            .collect();
+        let rows: Vec<Vec<i64>> = (0..12).map(|_| vec![0i64, 1, 999, 0, 1, 0, 1, 0]).collect();
         let mut grid = HashMap::new();
         grid.insert("body_front".to_string(), rows);
         let mut r3 = parse_lenient(r##"{"pixels":{"palette":["#000000","#FFFFFF"]}}"##);

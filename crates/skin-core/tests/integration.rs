@@ -9,7 +9,11 @@ fn rect(face: skin_core::uv::Face) -> (i32, i32, u32, u32) {
     (face.x, face.y, face.w, face.h)
 }
 
-fn part<'a>(parts: &'a [skin_core::uv::PartDef], layer: PartLayer, id: &str) -> &'a skin_core::uv::PartDef {
+fn part<'a>(
+    parts: &'a [skin_core::uv::PartDef],
+    layer: PartLayer,
+    id: &str,
+) -> &'a skin_core::uv::PartDef {
     parts
         .iter()
         .find(|p| p.layer == layer && p.id == id)
@@ -380,10 +384,7 @@ fn rambut_dan_jenggot_hanya_overlay_kepala() {
         .filter(|(x, y)| {
             // hanya rect kepala overlay
             let p = part(&parts, PartLayer::Overlay, "head");
-            p.uv
-                .faces()
-                .iter()
-                .any(|(_, f)| f.contains(*x, *y))
+            p.uv.faces().iter().any(|(_, f)| f.contains(*x, *y))
         })
         .collect::<HashSet<_>>();
     let base_all = region_texels(&parts, PartLayer::Base);
@@ -443,7 +444,10 @@ fn export_png_header_valid() {
     let skin = render_skin(&Recipe::default());
     let png = export_png(&skin);
     assert!(png.len() > 8);
-    assert_eq!(&png[0..8], &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]);
+    assert_eq!(
+        &png[0..8],
+        &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]
+    );
 }
 
 #[test]

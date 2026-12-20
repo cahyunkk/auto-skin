@@ -3,8 +3,8 @@
 //! Aturan: tidak pernah menulis ke layer dasar; rambut panjang hanya boleh
 //! turun ke area punggung body overlay (bagian belakang).
 
-use crate::render::{front_blocked_cells, overlay_alpha, part_by, Colors, Skin};
 use crate::recipe::{FacialHairStyle, HairStyle, Recipe};
+use crate::render::{front_blocked_cells, overlay_alpha, part_by, Colors, Skin};
 use crate::uv::{FaceId, PartDef, PartLayer};
 
 /// Kumpulan sel (u,v) dalam satu face.
@@ -144,7 +144,10 @@ fn hair_regions(style: HairStyle) -> Vec<(FaceId, Cells)> {
             (FaceId::Right, cells_rows(8, &[0, 1, 2])),
         ],
         HairStyle::Mohawk => vec![
-            (FaceId::Top, cells_grid(8, &[0, 1, 2, 3, 4, 5, 6, 7], &[3, 4])),
+            (
+                FaceId::Top,
+                cells_grid(8, &[0, 1, 2, 3, 4, 5, 6, 7], &[3, 4]),
+            ),
             (FaceId::Front, cells_grid(8, &[0, 1, 2], &[3, 4])),
             (FaceId::Back, cells_grid(8, &[0, 1, 2, 3, 4], &[3, 4])),
         ],
@@ -198,51 +201,55 @@ pub fn draw_hair(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
 }
 
 /// Regi jenggot per gaya pada depan + sisi kepala overlay.
-fn facial_regions(style: FacialHairStyle, blocked: &std::collections::HashSet<(u8, u8)>) -> Vec<(
-    FaceId,
-    Cells,
-)> {
-    let keep = |cells: Cells| -> Cells {
-        cells
-            .into_iter()
-            .filter(|p| !blocked.contains(p))
-            .collect()
-    };
+fn facial_regions(
+    style: FacialHairStyle,
+    blocked: &std::collections::HashSet<(u8, u8)>,
+) -> Vec<(FaceId, Cells)> {
+    let keep =
+        |cells: Cells| -> Cells { cells.into_iter().filter(|p| !blocked.contains(p)).collect() };
     match style {
         FacialHairStyle::None => Vec::new(),
         FacialHairStyle::Stubble => vec![
             (
                 FaceId::Front,
-                keep(cells_checker(8, 8)
-                    .into_iter()
-                    .filter(|(_, v)| (5..=7).contains(v))
-                    .collect()),
+                keep(
+                    cells_checker(8, 8)
+                        .into_iter()
+                        .filter(|(_, v)| (5..=7).contains(v))
+                        .collect(),
+                ),
             ),
-            (FaceId::Left, cells_grid(8, &[4, 5, 6], &[0, 1, 2, 3, 4, 5, 6, 7])
-                .into_iter()
-                .filter(|(u, v)| (u + v) % 2 == 0)
-                .collect()),
-            (FaceId::Right, cells_grid(8, &[4, 5, 6], &[0, 1, 2, 3, 4, 5, 6, 7])
-                .into_iter()
-                .filter(|(u, v)| (u + v) % 2 == 0)
-                .collect()),
+            (
+                FaceId::Left,
+                cells_grid(8, &[4, 5, 6], &[0, 1, 2, 3, 4, 5, 6, 7])
+                    .into_iter()
+                    .filter(|(u, v)| (u + v) % 2 == 0)
+                    .collect(),
+            ),
+            (
+                FaceId::Right,
+                cells_grid(8, &[4, 5, 6], &[0, 1, 2, 3, 4, 5, 6, 7])
+                    .into_iter()
+                    .filter(|(u, v)| (u + v) % 2 == 0)
+                    .collect(),
+            ),
         ],
-        FacialHairStyle::Mustache => vec![(FaceId::Front, keep(cells_row_cols(8, 5, &[2, 3, 4, 5])))],
+        FacialHairStyle::Mustache => {
+            vec![(FaceId::Front, keep(cells_row_cols(8, 5, &[2, 3, 4, 5])))]
+        }
         FacialHairStyle::Beard => vec![
             (FaceId::Front, keep(cells_rows(8, &[6, 7]))),
             (FaceId::Left, cells_rows(8, &[4, 5, 6, 7])),
             (FaceId::Right, cells_rows(8, &[4, 5, 6, 7])),
         ],
-        FacialHairStyle::Goatee => vec![
-            (
-                FaceId::Front,
-                keep({
-                    let mut c = cells_row_cols(8, 7, &[2, 3, 4, 5]);
-                    c.extend(cells_row_cols(8, 6, &[2, 5]));
-                    c
-                }),
-            ),
-        ],
+        FacialHairStyle::Goatee => vec![(
+            FaceId::Front,
+            keep({
+                let mut c = cells_row_cols(8, 7, &[2, 3, 4, 5]);
+                c.extend(cells_row_cols(8, 6, &[2, 5]));
+                c
+            }),
+        )],
     }
 }
 

@@ -5,8 +5,8 @@
 //! dibiarkan transparan (alpha 0) supaya terlihat menggelembung di preview 3D.
 
 use crate::hair::{cells_full, cells_grid, cells_row_cols, cells_rows, paint_cells};
-use crate::render::{overlay_alpha, part_by, Colors, Skin};
 use crate::recipe::{Accessory, OverlayStyle, Recipe};
+use crate::render::{overlay_alpha, part_by, Colors, Skin};
 use crate::uv::{FaceId, PartDef, PartLayer};
 
 /// Warna & alpha layer luar saat ini.
@@ -72,12 +72,7 @@ fn eye_boxes(style: crate::recipe::EyeStyle) -> [(i32, i32, i32, i32); 2] {
 fn glasses_cells(style: crate::recipe::EyeStyle) -> Vec<(u8, u8)> {
     let boxes = eye_boxes(style);
     let mut out = ring_cells(boxes[0].0, boxes[0].1, boxes[0].2, boxes[0].3);
-    out.extend(ring_cells(
-        boxes[1].0,
-        boxes[1].1,
-        boxes[1].2,
-        boxes[1].3,
-    ));
+    out.extend(ring_cells(boxes[1].0, boxes[1].1, boxes[1].2, boxes[1].3));
     // Jembatan di antara kedua lensa (baris tengah mata).
     let bridge_y = boxes[0].1 + boxes[0].3 / 2;
     let x0 = boxes[0].0 + boxes[0].2;
@@ -110,12 +105,7 @@ fn accessory_regions(
     match r.accessory {
         Accessory::None => {}
         Accessory::Glasses => {
-            out.push((
-                "head",
-                FaceId::Front,
-                glasses_cells(r.face.eyes),
-                c.accent,
-            ));
+            out.push(("head", FaceId::Front, glasses_cells(r.face.eyes), c.accent));
             // Engsel di sisi kanan/kiri (baris mata).
             let y = eye_boxes(r.face.eyes)[0].1 + 1;
             out.push((
@@ -157,7 +147,12 @@ fn accessory_regions(
             out.push(("head", FaceId::Top, cells_full(8, 8), c.base));
             for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
                 out.push(("head", id, cells_rows(8, &[0, 1]), c.base));
-                out.push(("head", id, cells_row_cols(8, 2, &[0, 1, 2, 3, 4, 5, 6, 7]), c.accent));
+                out.push((
+                    "head",
+                    id,
+                    cells_row_cols(8, 2, &[0, 1, 2, 3, 4, 5, 6, 7]),
+                    c.accent,
+                ));
             }
         }
         Accessory::Cap => {
@@ -167,7 +162,12 @@ fn accessory_regions(
             out.push(("head", FaceId::Left, cells_rows(8, &[0]), c.base));
             out.push(("head", FaceId::Right, cells_rows(8, &[0]), c.base));
             // Visor (bilah) di depan.
-            out.push(("head", FaceId::Front, cells_row_cols(8, 2, &[0, 1, 2, 3, 4, 5, 6, 7]), c.accent));
+            out.push((
+                "head",
+                FaceId::Front,
+                cells_row_cols(8, 2, &[0, 1, 2, 3, 4, 5, 6, 7]),
+                c.accent,
+            ));
         }
         Accessory::Headband => {
             for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
@@ -181,14 +181,24 @@ fn accessory_regions(
                 out.push(("body", id, cells_rows(12, &[1]), c.accent));
             }
             // Simpul di depan.
-            out.push(("body", FaceId::Front, cells_grid(8, &[2], &[3, 4]), c.accent));
+            out.push((
+                "body",
+                FaceId::Front,
+                cells_grid(8, &[2], &[3, 4]),
+                c.accent,
+            ));
         }
         Accessory::Mask => {
             // Masker MENUTUP mulut (diizinkan).
             out.push(("head", FaceId::Front, cells_rows(8, &[6, 7]), c.base));
             out.push(("head", FaceId::Left, cells_rows(8, &[5, 6, 7]), c.base));
             out.push(("head", FaceId::Right, cells_rows(8, &[5, 6, 7]), c.base));
-            out.push(("head", FaceId::Front, cells_row_cols(8, 6, &[0, 7]), c.accent));
+            out.push((
+                "head",
+                FaceId::Front,
+                cells_row_cols(8, 6, &[0, 7]),
+                c.accent,
+            ));
         }
     }
     out
@@ -314,8 +324,20 @@ pub fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef
                         paint_rows(ctx, canvas, b, id, 8, 0, 9, ctx.base);
                     }
                     // Kerah, resleting, kantong.
-                    ctx.paint(canvas, b, FaceId::Front, &cells_row_cols(8, 0, &[1, 2, 3, 4, 5, 6]), ctx.accent);
-                    ctx.paint(canvas, b, FaceId::Front, &cells_grid(8, &(0u32..=9).collect::<Vec<_>>(), &[3, 4]), ctx.accent);
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_row_cols(8, 0, &[1, 2, 3, 4, 5, 6]),
+                        ctx.accent,
+                    );
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_grid(8, &(0u32..=9).collect::<Vec<_>>(), &[3, 4]),
+                        ctx.accent,
+                    );
                     ctx.paint(
                         canvas,
                         b,
@@ -337,17 +359,47 @@ pub fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef
                         paint_rows(ctx, canvas, b, id, 8, 0, 10, ctx.base);
                     }
                     // Tali hoodie.
-                    ctx.paint(canvas, b, FaceId::Front, &cells_grid(8, &[1, 2, 3], &[3, 4]), ctx.accent);
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_grid(8, &[1, 2, 3], &[3, 4]),
+                        ctx.accent,
+                    );
                     // Kantong kanguru.
-                    ctx.paint(canvas, b, FaceId::Front, &cells_grid(8, &[7, 8], &[2, 3, 4, 5]), ctx.accent);
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_grid(8, &[7, 8], &[2, 3, 4, 5]),
+                        ctx.accent,
+                    );
                 }
             }
             // Hood (tudung) menumpuk di punggung kepala.
             if r.overlay.parts.head {
                 if let Some(h) = head_part(parts) {
-                    ctx.paint(canvas, h, FaceId::Back, &cells_grid(8, &[2, 3, 4, 5, 6], &[1, 2, 3, 4, 5, 6]), ctx.base);
-                    ctx.paint(canvas, h, FaceId::Left, &cells_grid(8, &[2, 3], &[6, 7]), ctx.base);
-                    ctx.paint(canvas, h, FaceId::Right, &cells_grid(8, &[2, 3], &[0, 1]), ctx.base);
+                    ctx.paint(
+                        canvas,
+                        h,
+                        FaceId::Back,
+                        &cells_grid(8, &[2, 3, 4, 5, 6], &[1, 2, 3, 4, 5, 6]),
+                        ctx.base,
+                    );
+                    ctx.paint(
+                        canvas,
+                        h,
+                        FaceId::Left,
+                        &cells_grid(8, &[2, 3], &[6, 7]),
+                        ctx.base,
+                    );
+                    ctx.paint(
+                        canvas,
+                        h,
+                        FaceId::Right,
+                        &cells_grid(8, &[2, 3], &[0, 1]),
+                        ctx.base,
+                    );
                 }
             }
             draw_sleeves(&ctx, canvas, r, parts, 10, None);
@@ -363,7 +415,13 @@ pub fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef
                     for id in [FaceId::Back, FaceId::Left, FaceId::Right] {
                         paint_rows(ctx, canvas, b, id, 8, 0, 11, ctx.base);
                     }
-                    ctx.paint(canvas, b, FaceId::Front, &cells_grid(8, &[0], &[3, 4]), ctx.accent);
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_grid(8, &[0], &[3, 4]),
+                        ctx.accent,
+                    );
                 }
             }
             draw_sleeves(&ctx, canvas, r, parts, 11, None);
@@ -379,7 +437,13 @@ pub fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef
                     }
                     ctx.paint(canvas, b, FaceId::Top, &cells_full(8, 4), ctx.base);
                     // Dada + sabuk.
-                    ctx.paint(canvas, b, FaceId::Front, &cells_grid(8, &[2, 3, 4, 5], &[2, 3, 4, 5]), ctx.accent);
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_grid(8, &[2, 3, 4, 5], &[2, 3, 4, 5]),
+                        ctx.accent,
+                    );
                     ctx.paint(canvas, b, FaceId::Front, &cells_rows(8, &[6]), ctx.accent);
                 }
             }
@@ -419,11 +483,23 @@ pub fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef
             if jacket_gate {
                 if let Some(b) = body {
                     // Kemeja terbuka: strip kiri-kanan di depan, punggung & sisi penuh.
-                    ctx.paint(canvas, b, FaceId::Front, &cells_grid(8, &(0u32..=9).collect::<Vec<_>>(), &[0, 1, 6, 7]), ctx.base);
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_grid(8, &(0u32..=9).collect::<Vec<_>>(), &[0, 1, 6, 7]),
+                        ctx.base,
+                    );
                     for id in [FaceId::Back, FaceId::Left, FaceId::Right] {
                         paint_rows(ctx, canvas, b, id, 8, 0, 9, ctx.base);
                     }
-                    ctx.paint(canvas, b, FaceId::Front, &cells_grid(8, &(0u32..=9).collect::<Vec<_>>(), &[1, 6]), ctx.accent);
+                    ctx.paint(
+                        canvas,
+                        b,
+                        FaceId::Front,
+                        &cells_grid(8, &(0u32..=9).collect::<Vec<_>>(), &[1, 6]),
+                        ctx.accent,
+                    );
                 }
             }
             draw_sleeves(&ctx, canvas, r, parts, 4, Some(5));
@@ -464,8 +540,8 @@ pub fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::render::render_skin;
     use crate::recipe::parse_lenient;
+    use crate::render::render_skin;
 
     #[test]
     fn jacket_meninggalkan_bawah_transparan() {

@@ -422,10 +422,7 @@ pub fn mouth_cells(style: MouthStyle) -> (Vec<(u8, u8)>, Vec<(u8, u8)>) {
         MouthStyle::None => (Vec::new(), Vec::new()),
         MouthStyle::Line => (vec![(3, 6), (4, 6)], Vec::new()),
         MouthStyle::Smile => (vec![(2, 6), (5, 6), (3, 7), (4, 7)], Vec::new()),
-        MouthStyle::Teeth => (
-            vec![(3, 7), (4, 7)],
-            vec![(2, 6), (3, 6), (4, 6), (5, 6)],
-        ),
+        MouthStyle::Teeth => (vec![(3, 7), (4, 7)], vec![(2, 6), (3, 6), (4, 6), (5, 6)]),
     }
 }
 
@@ -711,7 +708,10 @@ mod tests {
         assert_eq!(top, [255, 0, 0]);
         assert_eq!(bottom, [0, 0, 255]);
         let mid = gradient_color(15, &stops);
-        assert!(mid[0] > 100 && mid[2] > 100, "tengah harus campuran: {mid:?}");
+        assert!(
+            mid[0] > 100 && mid[2] > 100,
+            "tengah harus campuran: {mid:?}"
+        );
     }
 
     #[test]

@@ -50,7 +50,10 @@ pub fn box_uv_map(model: &str) -> Value {
     for part in parts_for(arm) {
         let mut faces = serde_json::Map::new();
         for (rect, name) in part.uv.to_rects() {
-            faces.insert(name.to_string(), json!([rect[0], rect[1], rect[2], rect[3]]));
+            faces.insert(
+                name.to_string(),
+                json!([rect[0], rect[1], rect[2], rect[3]]),
+            );
         }
         let target = if part.layer == PartLayer::Base {
             &mut base

@@ -27,10 +27,7 @@ impl Face {
 
     /// Apakah piksel (px,py) berada di dalam face ini?
     pub fn contains(&self, px: i32, py: i32) -> bool {
-        px >= self.x
-            && py >= self.y
-            && px < self.x + self.w as i32
-            && py < self.y + self.h as i32
+        px >= self.x && py >= self.y && px < self.x + self.w as i32 && py < self.y + self.h as i32
     }
 
     /// Posisi texel (u,v) face ini di kanvas 64x64.
@@ -108,7 +105,10 @@ impl BoxUv {
     /// Semua face sebagai rect (x,y,w,h) untuk serialisasi JSON.
     pub fn to_rects(&self) -> [([i32; 4], &'static str); 6] {
         [
-            ([self.top.x, self.top.y, self.top.w as i32, self.top.h as i32], "top"),
+            (
+                [self.top.x, self.top.y, self.top.w as i32, self.top.h as i32],
+                "top",
+            ),
             (
                 [
                     self.bottom.x,
@@ -312,7 +312,11 @@ pub fn parts_for(arm: ArmWidth) -> Vec<PartDef> {
 /// Pemetaan ini yang membuat gradasi/split nyambung antar sisi.
 pub fn world_at(part: &PartDef, id: FaceId, u: u32, v: u32) -> [i32; 3] {
     let [ox, oy, oz] = part.world;
-    let [w, h, d] = [part.dims[0] as i32, part.dims[1] as i32, part.dims[2] as i32];
+    let [w, h, d] = [
+        part.dims[0] as i32,
+        part.dims[1] as i32,
+        part.dims[2] as i32,
+    ];
     let (u, v) = (u as i32, v as i32);
     match id {
         // Depan menghadap +z (z terbesar).
@@ -335,10 +339,7 @@ mod tests {
     use super::*;
 
     fn rects(b: &BoxUv) -> Vec<([i32; 4], &'static str)> {
-        b.to_rects()
-            .iter()
-            .map(|(r, n)| (*r, *n))
-            .collect()
+        b.to_rects().iter().map(|(r, n)| (*r, *n)).collect()
     }
 
     #[test]

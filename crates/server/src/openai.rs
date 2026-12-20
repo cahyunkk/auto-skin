@@ -328,7 +328,9 @@ impl OpenAiClient {
                     return Ok(recipe);
                 }
                 Err(e) => {
-                    tracing::warn!("JSON resep dari OpenAI tidak valid (percobaan {json_attempt}): {e}");
+                    tracing::warn!(
+                        "JSON resep dari OpenAI tidak valid (percobaan {json_attempt}): {e}"
+                    );
                     last_parse_err = Some(e);
                 }
             }
@@ -370,13 +372,10 @@ impl OpenAiClient {
                         tracing::warn!(status, snippet, "OpenAI menolak permintaan");
                         return Err(OpenAiError::Status(status));
                     }
-                    return resp
-                        .json::<ChatResponse>()
-                        .await
-                        .map_err(|e| {
-                            tracing::warn!("respons OpenAI bukan JSON: {e}");
-                            OpenAiError::Parse
-                        });
+                    return resp.json::<ChatResponse>().await.map_err(|e| {
+                        tracing::warn!("respons OpenAI bukan JSON: {e}");
+                        OpenAiError::Parse
+                    });
                 }
                 Err(e) => {
                     tracing::warn!(attempt, "error jaringan ke OpenAI: {e}");
@@ -446,10 +445,7 @@ mod tests {
     #[test]
     fn strip_fences_bekerja() {
         assert_eq!(strip_fences("{\"a\":1}"), "{\"a\":1}");
-        assert_eq!(
-            strip_fences("```json\n{\"a\":1}\n```"),
-            "{\"a\":1}"
-        );
+        assert_eq!(strip_fences("```json\n{\"a\":1}\n```"), "{\"a\":1}");
         assert_eq!(strip_fences("```\n{\"a\":1}\n```"), "{\"a\":1}");
     }
 
