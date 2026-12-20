@@ -177,12 +177,20 @@ fn box_uv_map_json_lengkap() {
 
 #[test]
 fn render_deterministik() {
-    let mut r = Recipe::default();
-    r.seed = 987654321;
-    r.mode = Mode::Camo;
-    r.hair.style = skin_core::recipe::HairStyle::Long;
-    r.overlay.style = skin_core::recipe::OverlayStyle::Hoodie;
-    r.accessory = skin_core::recipe::Accessory::Glasses;
+    let mut r = Recipe {
+        seed: 987654321,
+        mode: Mode::Camo,
+        hair: skin_core::recipe::HairCfg {
+            style: skin_core::recipe::HairStyle::Long,
+            ..Default::default()
+        },
+        overlay: skin_core::recipe::OverlayCfg {
+            style: skin_core::recipe::OverlayStyle::Hoodie,
+            ..Default::default()
+        },
+        accessory: skin_core::recipe::Accessory::Glasses,
+        ..Default::default()
+    };
 
     let a = render_skin(&r);
     let b = render_skin(&r);
@@ -242,8 +250,7 @@ fn parse_lenient_json_korup() {
 
 #[test]
 fn simetri_lengan_kaki_gradient() {
-    let mut r = Recipe::default();
-    r.mode = Mode::Gradient;
+    let r = Recipe::default();
     let skin = render_skin(&r);
     let parts = parts_for(ArmWidth::Classic);
 
@@ -321,7 +328,6 @@ fn split_depan_belakang_konsisten() {
         }
         // Konsistensi depan-belakang: kolom x yang sama -> sisi yang sama.
         let back = p.uv.face(FaceId::Back);
-        let front = p.uv.face(FaceId::Front);
         for v in 0..back.h {
             for u in 0..back.w {
                 let wb = skin_core::uv::world_at(p, FaceId::Back, u, v);
@@ -462,8 +468,10 @@ fn skin_from_rgba_menolak_ukuran_salah() {
 
 #[test]
 fn warnings_tidak_panic() {
-    let mut r = Recipe::default();
-    r.accessory = skin_core::recipe::Accessory::Mask;
+    let r = Recipe {
+        accessory: skin_core::recipe::Accessory::Mask,
+        ..Default::default()
+    };
     let w = skin_core::warnings_json(&r);
     assert!(w.contains("menutupi"));
     let w2 = skin_core::warnings_json(&Recipe::default());

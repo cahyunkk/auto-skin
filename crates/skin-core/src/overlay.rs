@@ -536,7 +536,6 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use crate::recipe::parse_lenient;
     use crate::render::render_skin;
 

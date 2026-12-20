@@ -19,10 +19,11 @@ if not lines:
     sys.exit(0)
 
 err_re = re.compile(r"error(\[|:| )")
+skip_re = re.compile(r"^error: could not compile|^warning: build failed")
 blocks = []
 i = 0
-while i < len(lines) and len(blocks) < 6:
-    if err_re.match(lines[i]):
+while i < len(lines) and len(blocks) < 9:
+    if err_re.match(lines[i]) and not skip_re.match(lines[i]):
         block = [lines[i]]
         i += 1
         while i < len(lines) and len(block) < 14 and not err_re.match(lines[i]):
