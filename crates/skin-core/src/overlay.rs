@@ -248,11 +248,11 @@ fn paint_rows(
     canvas: &mut Skin,
     part: &PartDef,
     id: FaceId,
-    w: u32,
     row_from: u32,
     row_to: u32,
     color: [u8; 3],
 ) {
+    let w = part.uv.face(id).w;
     let rows: Vec<u32> = (row_from..=row_to).collect();
     ctx.paint(canvas, part, id, &cells_rows(w, &rows), color);
 }
@@ -275,12 +275,11 @@ fn draw_sleeves(
         let Some(part) = sleeve_part(parts, left) else {
             continue;
         };
-        let w = part.dims[0];
         for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-            paint_rows(ctx, canvas, part, id, w, 0, plain_end, ctx.base);
+            paint_rows(ctx, canvas, part, id, 0, plain_end, ctx.base);
             if let Some(row) = accent_row {
                 if row <= 11 {
-                    paint_rows(ctx, canvas, part, id, w, row, row, ctx.accent);
+                    paint_rows(ctx, canvas, part, id, row, row, ctx.accent);
                 }
             }
         }
@@ -298,10 +297,9 @@ fn draw_plain_pants(ctx: &Ctx, canvas: &mut Skin, r: &Recipe, parts: &[PartDef])
         let Some(part) = pants_part(parts, left) else {
             continue;
         };
-        let w = part.dims[0];
         for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-            paint_rows(ctx, canvas, part, id, w, 0, 10, ctx.base);
-            paint_rows(ctx, canvas, part, id, w, 0, 0, ctx.accent);
+            paint_rows(ctx, canvas, part, id, 0, 10, ctx.base);
+            paint_rows(ctx, canvas, part, id, 0, 0, ctx.accent);
         }
     }
 }
@@ -321,7 +319,7 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
             if jacket_gate {
                 if let Some(b) = body {
                     for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, b, id, 8, 0, 9, ctx.base);
+                        paint_rows(&ctx, canvas, b, id, 0, 9, ctx.base);
                     }
                     // Kerah, resleting, kantong.
                     ctx.paint(
@@ -356,7 +354,7 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
             if jacket_gate {
                 if let Some(b) = body {
                     for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, b, id, 8, 0, 10, ctx.base);
+                        paint_rows(&ctx, canvas, b, id, 0, 10, ctx.base);
                     }
                     // Tali hoodie.
                     ctx.paint(
@@ -411,9 +409,9 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
             if jacket_gate {
                 if let Some(b) = body {
                     // Depan lebih pendek, belakang & sisi penuh.
-                    paint_rows(&ctx, canvas, b, FaceId::Front, 8, 0, 7, ctx.base);
+                    paint_rows(&ctx, canvas, b, FaceId::Front, 0, 7, ctx.base);
                     for id in [FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, b, id, 8, 0, 11, ctx.base);
+                        paint_rows(&ctx, canvas, b, id, 0, 11, ctx.base);
                     }
                     ctx.paint(
                         canvas,
@@ -433,7 +431,7 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
             if jacket_gate {
                 if let Some(b) = body {
                     for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, b, id, 8, 0, 11, ctx.base);
+                        paint_rows(&ctx, canvas, b, id, 0, 11, ctx.base);
                     }
                     ctx.paint(canvas, b, FaceId::Top, &cells_full(8, 4), ctx.base);
                     // Dada + sabuk.
@@ -456,10 +454,9 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
                     continue;
                 }
                 if let Some(part) = sleeve_part(parts, left) {
-                    let w = part.dims[0];
-                    for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, part, id, w, 0, 4, ctx.base);
-                        paint_rows(&ctx, canvas, part, id, w, 5, 5, ctx.accent);
+                                for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
+                        paint_rows(&ctx, canvas, part, id, 0, 4, ctx.base);
+                        paint_rows(&ctx, canvas, part, id, 5, 5, ctx.accent);
                     }
                 }
             }
@@ -473,8 +470,8 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
                 }
                 if let Some(part) = pants_part(parts, left) {
                     for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, part, id, 4, 4, 11, ctx.base);
-                        paint_rows(&ctx, canvas, part, id, 4, 7, 7, ctx.accent);
+                        paint_rows(&ctx, canvas, part, id, 4, 11, ctx.base);
+                        paint_rows(&ctx, canvas, part, id, 7, 7, ctx.accent);
                     }
                 }
             }
@@ -491,7 +488,7 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
                         ctx.base,
                     );
                     for id in [FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, b, id, 8, 0, 9, ctx.base);
+                        paint_rows(&ctx, canvas, b, id, 0, 9, ctx.base);
                     }
                     ctx.paint(
                         canvas,
@@ -511,8 +508,8 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
             if jacket_gate {
                 if let Some(b) = body {
                     for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, b, id, 8, 4, 11, ctx.base);
-                        paint_rows(&ctx, canvas, b, id, 8, 4, 4, ctx.accent);
+                        paint_rows(&ctx, canvas, b, id, 4, 11, ctx.base);
+                        paint_rows(&ctx, canvas, b, id, 4, 4, ctx.accent);
                     }
                 }
             }
@@ -524,8 +521,8 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
             if jacket_gate {
                 if let Some(b) = body {
                     for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
-                        paint_rows(&ctx, canvas, b, id, 8, 0, 9, ctx.base);
-                        paint_rows(&ctx, canvas, b, id, 8, 0, 0, ctx.accent);
+                        paint_rows(&ctx, canvas, b, id, 0, 9, ctx.base);
+                        paint_rows(&ctx, canvas, b, id, 0, 0, ctx.accent);
                     }
                 }
             }

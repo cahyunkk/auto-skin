@@ -539,10 +539,7 @@ impl Default for Recipe {
 
 /// Parse resep dari JSON secara LEMAH: JSON rusak total -> resep default.
 pub fn parse_lenient(json: &str) -> Recipe {
-    match serde_json::from_str::<Recipe>(json) {
-        Ok(r) => r,
-        Err(_) => Recipe::default(),
-    }
+    serde_json::from_str::<Recipe>(json).unwrap_or_default()
 }
 
 /// Parse ketat (untuk body request server): error diteruskan ke caller.

@@ -416,8 +416,11 @@ pub fn eye_cells(style: EyeStyle) -> Vec<(u8, u8)> {
     out
 }
 
+/// Kumpulan sel (u,v) dalam satu face.
+pub type CellList = Vec<(u8, u8)>;
+
 /// Sel (u,v) mulut: (warna_mulut, warna_gigi).
-pub fn mouth_cells(style: MouthStyle) -> (Vec<(u8, u8)>, Vec<(u8, u8)>) {
+pub fn mouth_cells(style: MouthStyle) -> (CellList, CellList) {
     match style {
         MouthStyle::None => (Vec::new(), Vec::new()),
         MouthStyle::Line => (vec![(3, 6), (4, 6)], Vec::new()),
