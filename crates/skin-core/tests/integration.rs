@@ -177,7 +177,7 @@ fn box_uv_map_json_lengkap() {
 
 #[test]
 fn render_deterministik() {
-    let mut r = Recipe {
+    let r = Recipe {
         seed: 987654321,
         mode: Mode::Camo,
         hair: skin_core::recipe::HairCfg {

@@ -579,10 +579,12 @@ mod tests {
 
     #[test]
     fn roundtrip_serde() {
-        let mut r = Recipe::default();
-        r.mode = Mode::Outfit;
-        r.model = Model::Slim;
-        r.seed = 77;
+        let r = Recipe {
+            mode: Mode::Outfit,
+            model: Model::Slim,
+            seed: 77,
+            ..Default::default()
+        };
         let s = serde_json::to_string(&r).expect("serialize");
         let back: Recipe = serde_json::from_str(&s).expect("deserialize");
         assert_eq!(r, back);
