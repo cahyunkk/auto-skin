@@ -24,33 +24,54 @@ jobs:
 
       - name: rustfmt (auto-fix & commit pada push)
         run: |
-          cargo fmt --all
+          set -o pipefail
+          if ! cargo fmt --all 2>&1 | tee /tmp/fmt.log; then
+            bash .github/annotate.sh /tmp/fmt.log "cargo fmt gagal"
+            exit 1
+          fi
           if ! git diff --quiet; then
             if [ "${{ github.event_name }}" = "push" ]; then
               git config user.name "skinlab-ci-fmt[bot]"
               git config user.email "skinlab-ci-fmt@users.noreply.github.com"
               git add -A
               git commit -m "chore: cargo fmt (auto oleh CI)"
-              git push origin "HEAD:${GITHUB_REF_NAME}"
+              if ! git push origin "HEAD:${GITHUB_REF_NAME}" 2>&1 | tee /tmp/push.log; then
+                bash .github/annotate.sh /tmp/push.log "git push fmt gagal"
+                exit 1
+              fi
             else
-              echo "::error::cargo fmt menemukan selisih (lihat diff di bawah)"
-              git diff --check
-              git diff
+              git diff > /tmp/fmt.diff
+              bash .github/annotate.sh /tmp/fmt.diff "cargo fmt menemukan selisih"
               exit 1
             fi
           fi
 
       - name: clippy (-D warnings)
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: |
+          set -o pipefail
+          if ! cargo clippy --workspace --all-targets -- -D warnings 2>&1 | tee /tmp/clippy.log; then
+            bash .github/annotate.sh /tmp/clippy.log "clippy gagal"
+            exit 1
+          fi
 
       - name: test
-        run: cargo test --workspace
+        run: |
+          set -o pipefail
+          if ! cargo test --workspace 2>&1 | tee /tmp/test.log; then
+            bash .github/annotate.sh /tmp/test.log "cargo test gagal"
+            exit 1
+          fi
 
       - name: install wasm-pack
         run: cargo install wasm-pack --locked
 
       - name: wasm build
-        run: wasm-pack build crates/skin-core --target web --out-dir ../../web/pkg --features wasm
+        run: |
+          set -o pipefail
+          if ! wasm-pack build crates/skin-core --target web --out-dir ../../web/pkg --features wasm 2>&1 | tee /tmp/wasm.log; then
+            bash .github/annotate.sh /tmp/wasm.log "wasm-pack build gagal"
+            exit 1
+          fi
 
       - name: upload WASM artifact
         uses: actions/upload-artifact@v4

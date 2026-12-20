@@ -354,7 +354,7 @@ fn render_base(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
                     (BackStyle::MirrorFront, FaceId::Back) => {
                         // Cermin dari depan: kolom x yang sama dengan texel depan.
                         let [ox, oy, oz] = part.world;
-                        let [pw, , pd] = [
+                        let [pw, _, pd] = [
                             part.dims[0] as i32,
                             part.dims[1] as i32,
                             part.dims[2] as i32,

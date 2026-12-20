@@ -202,9 +202,9 @@ fn render_deterministik() {
 fn resep_rusak_tidak_panic() {
     let samples = [
         // warna rusak
-        r#"{"palette":["bukan-warna","##","x"],"skin_tone":"??","mode":"outfit"}"#,
+        r###"{"palette":["bukan-warna","##","x"],"skin_tone":"??","mode":"outfit"}"###,
         // grid salah ukuran + indeks di luar palet
-        r#"{"pixels":{"palette":["#000000"],"base":{"head_front":[[1,2],[3]],"body_front":[[9,9]]}}}"#,
+        r##"{"pixels":{"palette":["#000000"],"base":{"head_front":[[1,2],[3]],"body_front":[[9,9]]}}"##,
         // enum aneh + tipe salah
         r#"{"model":"isometric","mode":"hologram","accessory":42,"shading":{"strength":"besar"}}"#,
         // seed aneh
@@ -272,9 +272,9 @@ fn simetri_lengan_kaki_gradient() {
 #[test]
 fn split_depan_belakang_konsisten() {
     let mut r = parse_lenient(
-        r#"{"mode":"split","shading":{"enabled":false},
+        r##"{"mode":"split","shading":{"enabled":false},
             "palette":["#FF0000","#00FF00","#0000FF"],
-            "split":{"side":"left","base_color":"#FFFFFF","glitch":0,"zigzag":2,"scatter":0}}"#,
+            "split":{"side":"left","base_color":"#FFFFFF","glitch":0,"zigzag":2,"scatter":0}}"##,
     );
     sanitize(&mut r);
     let skin = render_skin(&r);

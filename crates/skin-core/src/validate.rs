@@ -243,12 +243,12 @@ mod tests {
 
     #[test]
     fn sanitize_menumangkan_palet() {
-        let mut r = parse_lenient(r#"{"palette":["#111111"]}"#);
+        let mut r = parse_lenient(r##"{"palette":["#111111"]}"##);
         sanitize(&mut r);
         assert!((3..=8).contains(&r.palette.len()));
 
         let mut r2 = parse_lenient(
-            r#"{"palette":["#111111","#222222","#333333","#444444","#555555","#666666","#777777","#888888","#999999","#AAAAAA"]}"#,
+            r##"{"palette":["#111111","#222222","#333333","#444444","#555555","#666666","#777777","#888888","#999999","#AAAAAA"]}"##,
         );
         sanitize(&mut r2);
         assert_eq!(r2.palette.len(), 8);
@@ -257,9 +257,9 @@ mod tests {
     #[test]
     fn sanitize_buang_grid_rusak() {
         let mut r = parse_lenient(
-            r#"{"pixels":{"palette":["#000000","#FFFFFF"],
+            r##"{"pixels":{"palette":["#000000","#FFFFFF"],
                "base":{"head_front":[[0,1],[1,0]]},
-               "overlay":{}}}"#,
+               "overlay":{}}}"##,
         );
         sanitize(&mut r);
         // Dimensi salah (2x2 bukan 8x8) -> dihapus.
@@ -267,8 +267,8 @@ mod tests {
 
         // Indeks di luar palet -> diganti 0, grid tetap ada.
         let mut r2 = parse_lenient(
-            r#"{"pixels":{"palette":["#000000","#FFFFFF"],
-               "base":{"body_front":[[999,-1,0,1,0,1,0,1]]}}}"#,
+            r##"{"pixels":{"palette":["#000000","#FFFFFF"],
+               "base":{"body_front":[[999,-1,0,1,0,1,0,1]]}}}"##,
         );
         sanitize(&mut r2);
         // baris cuma 1 (harus 12) -> dihapus juga
@@ -279,7 +279,7 @@ mod tests {
             .collect();
         let mut grid = HashMap::new();
         grid.insert("body_front".to_string(), rows);
-        let mut r3 = parse_lenient(r#"{"pixels":{"palette":["#000000","#FFFFFF"]}}"#);
+        let mut r3 = parse_lenient(r##"{"pixels":{"palette":["#000000","#FFFFFF"]}}"##);
         r3.pixels.base = grid;
         sanitize(&mut r3);
         let g = r3.pixels.base.get("body_front").expect("grid ada");
@@ -306,8 +306,8 @@ mod tests {
     #[test]
     fn sanitize_tidak_panic_untuk_resep_rusak() {
         let mut r = parse_lenient(
-            r#"{"palette":["bukan-warna","##","#"],"skin_tone":"","gradient":{"stops":[]},
-               "hair":{"style":"mohawk","color":"???"},"seed":-1}"#,
+            r###"{"palette":["bukan-warna","##","#"],"skin_tone":"","gradient":{"stops":[]},
+               "hair":{"style":"mohawk","color":"???"},"seed":-1}"###,
         );
         sanitize(&mut r);
         for c in &r.palette {
