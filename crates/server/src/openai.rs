@@ -85,17 +85,26 @@ Output: {"model":"classic","mode":"outfit","palette":["#2B1B4A","#6B3FA0","#D726
 // Error
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum OpenAiError {
-    #[error("jaringan: {0}")]
     Network(String),
-    #[error("status HTTP {0}")]
     Status(u16),
-    #[error("respons bukan JSON resep yang valid")]
     Parse,
-    #[error("API key belum diatur")]
     NoKey,
 }
+
+impl std::fmt::Display for OpenAiError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OpenAiError::Network(msg) => write!(f, "jaringan: {msg}"),
+            OpenAiError::Status(code) => write!(f, "status HTTP {code}"),
+            OpenAiError::Parse => f.write_str("respons bukan JSON resep yang valid"),
+            OpenAiError::NoKey => f.write_str("API key belum diatur"),
+        }
+    }
+}
+
+impl std::error::Error for OpenAiError {}
 
 impl OpenAiError {
     /// Pesan aman untuk klien (tidak membocorkan detail mentah OpenAI).

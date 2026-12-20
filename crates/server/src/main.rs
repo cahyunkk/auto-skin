@@ -23,7 +23,6 @@ use serde_json::json;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use tower_http::cors::CorsLayer;
-use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::layer::SubscriberExt;
@@ -339,9 +338,7 @@ async fn main() -> Result<()> {
         .route("/healthz", get(healthz))
         .route(
             "/api/generate",
-            post(generate)
-                .layer(DefaultBodyLimit::max(BODY_LIMIT))
-                .layer(RequestBodyLimitLayer::new(BODY_LIMIT)),
+            post(generate).layer(DefaultBodyLimit::max(BODY_LIMIT)),
         )
         .with_state(state);
 
