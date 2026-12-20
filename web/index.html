@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkinLab AI 3D Layer</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🧪 SkinLab <span class="accent">AI 3D Layer</span></h1>
+    <div id="wasm-status" class="badge">Memuat WASM…</div>
+  </header>
+
+  <main class="layout">
+    <!-- ======================= PANEL KIRI: KONTROL ======================= -->
+    <section class="panel controls">
+      <h2>Generate skin</h2>
+      <label class="field">
+        <span>Deskripsi <small id="desc-count" class="muted">0/500</small></span>
+        <textarea id="desc" rows="3" maxlength="500"
+          placeholder="mis. ninja ungu dengan syal merah, mata tajam"></textarea>
+      </label>
+
+      <div id="dropzone" class="dropzone" tabindex="0">
+        <span>🖼️ Tarik gambar referensi ke sini</span>
+        <button type="button" id="pick-image" class="ghost">Pilih gambar</button>
+        <input type="file" id="file-input" accept="image/png,image/jpeg" hidden>
+        <div id="img-wrap" hidden>
+          <img id="img-preview" alt="pratinjau gambar">
+          <button type="button" id="clear-image" class="ghost small">✕ Hapus</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="field inline"><span>Model</span>
+          <select id="model">
+            <option value="classic">Classic (4 px)</option>
+            <option value="slim">Slim (3 px)</option>
+          </select>
+        </label>
+        <button type="button" id="btn-generate" class="primary">⚡ Generate</button>
+        <button type="button" id="btn-cancel" class="ghost" hidden>✕ Batal</button>
+      </div>
+
+      <details class="revise" id="revise-box">
+        <summary>✏️ Ubah hasil (revisi bahasa alami)</summary>
+        <textarea id="revise-desc" rows="2"
+          placeholder="mis. ganti syalnya jadi biru dan tambah kacamata"></textarea>
+        <button type="button" id="btn-revise" class="primary">Revisi dengan AI</button>
+      </details>
+
+      <div class="row">
+        <button type="button" id="btn-variations">🎲4 Variasi</button>
+        <span id="variations-hint" class="muted"></span>
+      </div>
+      <div id="variations" class="thumbs"></div>
+
+      <div id="loading" class="loading" hidden>
+        <div class="spinner"></div> AI sedang menyusun skin…
+      </div>
+      <div id="error-box" class="error" hidden></div>
+
+      <h2>Alasan AI</h2>
+      <p id="alasan" class="alasan">—</p>
+
+      <h2>Riwayat <small class="muted">(10 terakhir)</small></h2>
+      <ul id="history" class="history"></ul>
+    </section>
+
+    <!-- ======================= PANEL KANAN: TAMPILAN ===================== -->
+    <section class="panel view">
+      <nav class="tabs" role="tablist">
+        <button type="button" data-tab="tab-3d" class="active">Preview 3D</button>
+        <button type="button" data-tab="tab-uv">Tab UV</button>
+        <button type="button" data-tab="tab-edit">Edit piksel</button>
+        <button type="button" data-tab="tab-photo">Foto → Piksel</button>
+      </nav>
+
+      <!-- ---------- Preview 3D ---------- -->
+      <div id="tab-3d" class="tab active">
+        <div class="toolbar row wrap">
+          <label class="field inline"><span>Tampilan</span>
+            <select id="view-mode">
+              <option value="both">Keduanya</option>
+              <option value="base">Dasar saja</option>
+              <option value="overlay">Layer luar saja</option>
+              <option value="voxel">Voxel 3D</option>
+            </select>
+          </label>
+          <label class="field inline"><span>Transparansi luar</span>
+            <input type="range" id="ov-alpha" min="0" max="100" value="100">
+          </label>
+          <label class="field inline" id="voxel-thick-label" hidden><span>Tebal voxel</span>
+            <input type="range" id="voxel-thick" min="5" max="15" value="10">
+          </label>
+          <div class="btn-group">
+            <button type="button" id="rot-left" title="Putar kiri">↺</button>
+            <button type="button" id="rot-right" title="Putar kanan">↻</button>
+            <button type="button" id="rot-reset" title="Reset">⟲ Reset</button>
+          </div>
+        </div>
+        <div class="toolbar row wrap toggles" id="ov-toggles">
+          <label><input type="checkbox" data-part="head" checked> Helm/rambut</label>
+          <label><input type="checkbox" data-part="body" checked> Jaket</label>
+          <label><input type="checkbox" data-part="right_arm" checked> Sleeve kanan</label>
+          <label><input type="checkbox" data-part="left_arm" checked> Sleeve kiri</label>
+          <label><input type="checkbox" data-part="right_leg" checked> Pants kanan</label>
+          <label><input type="checkbox" data-part="left_leg" checked> Pants kiri</label>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="c3d" width="540" height="580"></canvas>
+        </div>
+        <p class="note">
+          Voxel 3D hanya preview; <b>skin.png tetap standar</b> dan di Minecraft vanilla
+          layer luar tampil sebagai kotak tipis. Klik sebuah bagian untuk melompat ke editor.
+        </p>
+      </div>
+
+      <!-- ---------- Tab UV ---------- -->
+      <div id="tab-uv" class="tab">
+        <div class="toolbar row wrap">
+          <label class="field inline"><span>Menyorot</span>
+            <select id="uv-highlight">
+              <option value="all">Semua bagian</option>
+              <option value="base">Layer dasar saja</option>
+              <option value="overlay">Layer luar saja</option>
+            </select>
+          </label>
+          <button type="button" id="btn-export-preview" class="ghost">⬇ preview.png (UV 8x)</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="cuv" width="512" height="512"></canvas>
+        </div>
+        <p class="note">Peta UV64x64 (diperbesar8x, nearest neighbor). Semua koordinat
+          berasal dari <code>box_uv</code> — satunya sumber koordinat UV.</p>
+      </div>
+
+      <!-- ---------- Editor piksel ---------- -->
+      <div id="tab-edit" class="tab">
+        <div class="toolbar row wrap">
+          <label class="field inline"><span>Tool</span>
+            <select id="tool">
+              <option value="pencil">✏️ Pensil</option>
+              <option value="eraser">🧽 Penghapus</option>
+              <option value="eyedropper">💉 Pipet</option>
+              <option value="bucket">🪣 Bucket</option>
+              <option value="line">📏 Garis</option>
+              <option value="rect">⬜ Kotak</option>
+            </select>
+          </label>
+          <label class="field inline"><span>Layer gambar</span>
+            <select id="edit-layer">
+              <option value="base">Dasar</option>
+              <option value="overlay">Layer luar</option>
+              <option value="both" selected>Keduanya (tampil)</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="mirror"> Mirror kiri-kanan</label>
+          <button type="button" id="btn-copy-side" class="ghost">Salin ke sisi lawan</button>
+          <div class="btn-group">
+            <button type="button" id="btn-undo" title="Undo">↶</button>
+            <button type="button" id="btn-redo" title="Redo">↷</button>
+          </div>
+        </div>
+        <div class="toolbar row wrap">
+          <div id="palette" class="palette"></div>
+          <input type="color" id="color-picker" value="#e76f51" title="Warna kustom">
+          <span id="coord-hint" class="muted">—</span>
+          <span id="json-status" class="muted"></span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="cedit" width="640" height="640"></canvas>
+        </div>
+        <div class="toolbar row wrap">
+          <label class="field inline"><span>Area</span>
+            <select id="fix-part">
+              <option value="head">Kepala</option>
+              <option value="body">Badan</option>
+              <option value="arms">Lengan</option>
+              <option value="legs">Kaki</option>
+            </select>
+          </label>
+          <input type="text" id="fix-text"
+            placeholder="perintah, mis. buat rambut lebih tebal di bagian atas">
+          <button type="button" id="btn-fix-ai" class="primary">🤖 Minta AI perbaiki area ini</button>
+        </div>
+      </div>
+
+      <!-- ---------- Foto -> piksel ---------- -->
+      <div id="tab-photo" class="tab">
+        <p class="note">Mode ini tanpa AI: unggah foto, atur kotak wajah, lalu hasilnya
+          di-quantize menjadi grid <code>head_front</code>8x8.</p>
+        <input type="file" id="photo-input" accept="image/png,image/jpeg">
+        <div id="photo-stage" hidden>
+          <div class="canvas-wrap">
+            <canvas id="cphoto" width="360" height="360"></canvas>
+          </div>
+          <div class="toolbar row wrap">
+            <label class="field inline"><span>Kecerahan</span>
+              <input type="range" id="ph-bright" min="-50" max="50" value="0"></label>
+            <label class="field inline"><span>Kontras</span>
+              <input type="range" id="ph-contrast" min="-50" max="50" value="0"></label>
+            <label class="field inline"><span>Saturasi</span>
+              <input type="range" id="ph-sat" min="-50" max="50" value="0"></label>
+            <label class="field inline"><span>Warna maks</span>
+              <input type="range" id="ph-colors" min="2" max="8" value="8"></label>
+            <label class="check"><input type="checkbox" id="ph-dither" checked>
+              Dithering Floyd-Steinberg</label>
+          </div>
+          <div class="row">
+            <canvas id="cresult" width="128" height="128"></canvas>
+            <button type="button" id="btn-paste-face" class="primary">⬇ Tempel ke head_front</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= PANEL RESEP ======================= -->
+  <section class="panel json-panel">
+    <div class="row space">
+      <h2>Resep JSON <small class="muted">(bisa diedit lalu Render ulang)</small></h2>
+      <button type="button" id="btn-rerender" class="primary">↻ Render ulang</button>
+    </div>
+    <textarea id="json" spellcheck="false" rows="14"></textarea>
+  </section>
+
+  <!-- ======================= EKSPOR ======================= -->
+  <footer class="panel exports">
+    <h2>Ekspor</h2>
+    <div class="row wrap">
+      <button type="button" id="btn-skin" class="primary">⬇ skin.png (64x64)</button>
+      <button type="button" id="btn-render3d">⬇ render3d.png</button>
+      <button type="button" id="btn-resep">⬇ resep.json</button>
+      <button type="button" id="btn-pillow">📋 Salin script Python Pillow</button>
+    </div>
+    <p class="note">Validasi dijalankan sebelum ekspor: ukuran tepat64x64 + peringatan
+      bila layer luar menutupi wajah.</p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

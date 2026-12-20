@@ -1,0 +1,26 @@
+[package]
+name = "server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Server SkinLab AI: axum + OpenAI, menyajikan WASM renderer dan frontend statis"
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+skin-core = { path = "../skin-core" }
+axum = "0.7.9"
+tokio = { version = "1.42.0", features = ["full"] }
+reqwest = { version = "0.12.12", default-features = false, features = ["json", "rustls-tls", "charset", "http2"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tower-http = { version = "0.6.2", features = ["cors", "trace", "limit", "fs"] }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter", "json"] }
+dotenvy = "0.15.7"
+anyhow = { workspace = true }
+futures = "0.3.31"
+base64 = "0.22.1"
