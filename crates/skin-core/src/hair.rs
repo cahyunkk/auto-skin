@@ -180,7 +180,7 @@ fn long_hair_body_regions() -> Vec<(FaceId, Cells)> {
 }
 
 /// Gambar rambut ke layer luar kepala (+ ekor panjang ke punggung badan).
-pub fn draw_hair(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
+pub(crate) fn draw_hair(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
     if r.hair.style == HairStyle::None || !r.overlay.parts.head {
         return;
     }
@@ -254,7 +254,7 @@ fn facial_regions(
 }
 
 /// Gambar jenggot/kumis ke layer luar kepala (tidak pernah menutup mata/mulut).
-pub fn draw_facial_hair(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
+pub(crate) fn draw_facial_hair(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
     if r.facial_hair.style == FacialHairStyle::None || !r.overlay.parts.head {
         return;
     }

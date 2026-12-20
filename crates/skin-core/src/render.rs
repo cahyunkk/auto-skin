@@ -233,7 +233,7 @@ fn split_pattern_color(r: &Recipe, c: &Colors, x: i32, y: i32, z: i32) -> [u8; 3
 }
 
 /// Warna dasar mode split untuk satu voxel.
-pub fn split_color(r: &Recipe, c: &Colors, x: i32, y: i32, z: i32) -> [u8; 3] {
+pub(crate) fn split_color(r: &Recipe, c: &Colors, x: i32, y: i32, z: i32) -> [u8; 3] {
     if split_is_base_side(r, x, y, z) {
         c.split_base
     } else {

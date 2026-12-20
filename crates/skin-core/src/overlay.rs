@@ -37,7 +37,7 @@ impl Ctx {
     }
 }
 
-fn head_part<'a>(parts: &'a [PartDef]) -> Option<&'a PartDef> {
+fn head_part(parts: &[PartDef]) -> Option<&PartDef> {
     part_by(parts, PartLayer::Overlay, "head")
 }
 
@@ -205,7 +205,7 @@ fn accessory_regions(
 }
 
 /// Gambar aksesori ke layer luar.
-pub fn draw_accessories(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
+pub(crate) fn draw_accessories(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
     if r.accessory == Accessory::None {
         return;
     }
@@ -231,13 +231,13 @@ pub fn draw_accessories(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[Part
 // ---------------------------------------------------------------------------
 
 /// Lengan overlay sesuai sisi.
-fn sleeve_part<'a>(parts: &'a [PartDef], left: bool) -> Option<&'a PartDef> {
+fn sleeve_part(parts: &[PartDef], left: bool) -> Option<&PartDef> {
     let id = if left { "left_arm" } else { "right_arm" };
     part_by(parts, PartLayer::Overlay, id)
 }
 
 /// Kaki overlay sesuai sisi.
-fn pants_part<'a>(parts: &'a [PartDef], left: bool) -> Option<&'a PartDef> {
+fn pants_part(parts: &[PartDef], left: bool) -> Option<&PartDef> {
     let id = if left { "left_leg" } else { "right_leg" };
     part_by(parts, PartLayer::Overlay, id)
 }
@@ -307,7 +307,7 @@ fn draw_plain_pants(ctx: &Ctx, canvas: &mut Skin, r: &Recipe, parts: &[PartDef])
 }
 
 /// Gambar pakaian sesuai `overlay.style` + `overlay.parts`.
-pub fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
+pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[PartDef]) {
     if r.overlay.style == OverlayStyle::None {
         return;
     }
