@@ -162,7 +162,7 @@ impl BoxUv {
 ///
 /// Ini satu-satunya tempat koordinat UV dihitung.
 pub fn box_uv(ox: i32, oy: i32, w: u32, h: u32, d: u32) -> BoxUv {
-    let (w_i, h_i, d_i) = (w as i32, h as i32, d as i32);
+    let (w_i, d_i) = (w as i32, d as i32);
     BoxUv {
         top: Face::new(ox + d_i, oy, w, d),
         bottom: Face::new(ox + d_i + w_i, oy, w, d),

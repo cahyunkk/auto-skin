@@ -679,14 +679,17 @@ pub fn render_skin(recipe: &Recipe) -> Skin {
 /// Ekspor PNG 64x64 (RGBA) dari skin. Kosong = gagal encoding (tak pernah panic).
 pub fn export_png(skin: &Skin) -> Vec<u8> {
     let mut buf = Vec::new();
-    let mut encoder = png::Encoder::new(&mut buf, skin.width, skin.height);
-    encoder.set_color(png::ColorType::Rgba);
-    encoder.set_depth(png::BitDepth::Eight);
-    let Ok(mut writer) = encoder.write_header() else {
-        return Vec::new();
-    };
-    if writer.write_image_data(&skin.rgba).is_err() {
-        return Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut buf, skin.width, skin.height);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let Ok(mut writer) = encoder.write_header() else {
+            return Vec::new();
+        };
+        if writer.write_image_data(&skin.rgba).is_err() {
+            return Vec::new();
+        }
+        // writer & encoder drop di sini sehingga pinjaman `buf` selesai.
     }
     buf
 }
