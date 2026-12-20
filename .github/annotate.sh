@@ -32,8 +32,20 @@ while i < len(lines) and len(blocks) < 9:
         blocks.append("\n".join(block))
     else:
         i += 1
+# Detail kegagalan test (panicked at) — ikut disertakan bila ada.
+panic_re = re.compile(r"panicked at|assertion .* failed|left:|right:")
+for idx, line in enumerate(lines):
+    if len(blocks) >= 10:
+        break
+    if "panicked at" in line:
+        start = max(0, idx - 2)
+        block = lines[start : start + 14]
+        text_block = "\n".join(block)
+        if not any(text_block[:60] in b for b in blocks):
+            blocks.append(text_block)
 if not blocks:
     blocks = ["\n".join(lines[-25:])]
+blocks = blocks[:10]
 
 for block in blocks:
     esc = block.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")

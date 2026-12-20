@@ -299,6 +299,52 @@ fn de_seed<'de, D: Deserializer<'de>>(d: D) -> Result<u64, D::Error> {
     d.deserialize_any(SeedVisitor)
 }
 
+/// Angka bulat lemah: negatif/pecahan/tipe salah -> 0 (sanitize lalu meng-clamp).
+fn de_lenient_u32<'de, D: Deserializer<'de>>(d: D) -> Result<u32, D::Error> {
+    struct LenientU32;
+    impl<'de> Visitor<'de> for LenientU32 {
+        type Value = u32;
+        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            write!(f, "integer")
+        }
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<u32, E> {
+            Ok(v.clamp(0, i64::from(u32::MAX)) as u32)
+        }
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<u32, E> {
+            Ok(v.min(u64::from(u32::MAX)) as u32)
+        }
+        fn visit_f64<E: de::Error>(self, v: f64) -> Result<u32, E> {
+            Ok(v.round().clamp(0.0, f64::from(u32::MAX)) as u32)
+        }
+        fn visit_bool<E: de::Error>(self, v: bool) -> Result<u32, E> {
+            Ok(u32::from(v))
+        }
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<u32, E> {
+            Ok(v.trim()
+                .parse::<i64>()
+                .map(|n| n.clamp(0, i64::from(u32::MAX)) as u32)
+                .unwrap_or(0))
+        }
+        fn visit_unit<E: de::Error>(self) -> Result<u32, E> {
+            Ok(0)
+        }
+        fn visit_none<E: de::Error>(self) -> Result<u32, E> {
+            Ok(0)
+        }
+        fn visit_some<D2: Deserializer<'de>>(self, d2: D2) -> Result<u32, D2::Error> {
+            d2.deserialize_any(LenientU32)
+        }
+        fn visit_map<A: de::MapAccess<'de>>(self, _m: A) -> Result<u32, A::Error> {
+            Ok(0)
+        }
+        fn visit_seq<A: de::SeqAccess<'de>>(self, _s: A) -> Result<u32, A::Error> {
+            Ok(0)
+        }
+    }
+    d.deserialize_any(LenientU32)
+}
+
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Recipe {
@@ -338,10 +384,13 @@ pub struct SplitCfg {
     pub side: SplitSide,
     pub base_color: String,
     /// 0-100.
+    #[serde(deserialize_with = "de_lenient_u32")]
     pub glitch: u32,
     /// Lebar zigzag batas, 1-3 piksel.
+    #[serde(deserialize_with = "de_lenient_u32")]
     pub zigzag: u32,
     /// 0-100: piksel yang tercecer ke sisi lawan dekat batas.
+    #[serde(deserialize_with = "de_lenient_u32")]
     pub scatter: u32,
 }
 
@@ -462,6 +511,7 @@ pub struct OverlayCfg {
     /// Sakelar utama seluruh layer luar.
     pub enabled: bool,
     /// Alpha semua piksel layer luar, 0-255.
+    #[serde(deserialize_with = "de_lenient_u32")]
     pub alpha: u32,
     pub parts: PartsCfg,
     pub style: OverlayStyle,
@@ -487,6 +537,7 @@ impl Default for OverlayCfg {
 pub struct ShadingCfg {
     pub enabled: bool,
     /// 0-100.
+    #[serde(deserialize_with = "de_lenient_u32")]
     pub strength: u32,
 }
 
