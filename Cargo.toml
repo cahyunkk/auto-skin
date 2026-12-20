@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/skin-core", "crates/server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["SkinLab AI"]
+
+[workspace.dependencies]
+serde = { version = "1.0.215", features = ["derive"] }
+serde_json = "1.0.133"
+thiserror = "1.0.69"
+anyhow = "1.0.93"
+png = "0.17.16"
+
+[profile.release]
+opt-level = 3
+lto = true

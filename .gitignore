@@ -1,0 +1,6 @@
+/target
+**/*.rs.bk
+.env
+web/pkg/
+Cargo.lock.bak
+.DS_Store
