@@ -454,7 +454,7 @@ pub(crate) fn draw_clothing(canvas: &mut Skin, r: &Recipe, c: &Colors, parts: &[
                     continue;
                 }
                 if let Some(part) = sleeve_part(parts, left) {
-                                for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
+                    for id in [FaceId::Front, FaceId::Back, FaceId::Left, FaceId::Right] {
                         paint_rows(&ctx, canvas, part, id, 0, 4, ctx.base);
                         paint_rows(&ctx, canvas, part, id, 5, 5, ctx.accent);
                     }
