@@ -43,10 +43,12 @@ macro_rules! lenient_enum {
 
             /// Ubah string JSON ke varian; string tak dikenal jatuh ke default.
             pub fn from_str_lenient(s: &str) -> Self {
-                match s {
-                    $($text => Self::$variant),+
-                    _ => Self::$default,
-                }
+                // Catatan: `$text` adalah pecahan `expr` sehingga TIDAK boleh
+                // dipakai sebagai pola match — pakai rantai perbandingan.
+                $(if s == $text {
+                    return Self::$variant;
+                })+
+                Self::$default
             }
         }
 

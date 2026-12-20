@@ -1,18 +1,41 @@
 #!/usr/bin/env bash
-# Emit blok error pertama dari sebuah log sebagai SATU GitHub annotation
-# (baris dipisah %0A agar bisa dibaca lewat API check-runs/annotations).
+# Emit beberapa blok error dari log sebagai GitHub annotations
+# (baris dipisah %0A agar terbaca lewat API check-runs/annotations).
 # Pemakaian: annotate.sh <log-file> <judul>
-set -uo pipefail
-log="${1:-}"
-title="${2:-ci}"
-[ -f "$log" ] || exit 0
-# Buang kode warna ANSI dulu supaya pencarian 'error' cocok.
-clean=$(sed 's/\x1b\[[0-9;]*m//g' "$log")
-block=$(printf '%s\n' "$clean" | awk '/^error(\[|:| )/{f=1} f{print; n++} n>45{exit}')
-if [ -z "$block" ]; then
-  block=$(printf '%s\n' "$clean" | tail -35)
-fi
-[ -n "$block" ] || exit 0
-esc=$(printf '%s' "$block" | sed 's/%/%25/g' | awk 'BEGIN{ORS=""} NR>1{printf "%%0A"} {printf "%s", $0}')
-echo "::error title=${title}::${esc}"
-exit 1
+exec python3 - "$1" "${2:-ci}" <<'PY'
+import re
+import sys
+
+log, title = sys.argv[1], sys.argv[2]
+try:
+    raw = open(log, errors="replace").read()
+except OSError:
+    sys.exit(0)
+
+# Buang kode warna ANSI.
+text = re.sub(r"\x1b\[[0-9;]*m", "", raw)
+lines = text.splitlines()
+if not lines:
+    sys.exit(0)
+
+err_re = re.compile(r"error(\[|:| )")
+blocks = []
+i = 0
+while i < len(lines) and len(blocks) < 6:
+    if err_re.match(lines[i]):
+        block = [lines[i]]
+        i += 1
+        while i < len(lines) and len(block) < 14 and not err_re.match(lines[i]):
+            block.append(lines[i])
+            i += 1
+        blocks.append("\n".join(block))
+    else:
+        i += 1
+if not blocks:
+    blocks = ["\n".join(lines[-25:])]
+
+for block in blocks:
+    esc = block.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::error title={title}::{esc}")
+sys.exit(1)
+PY
